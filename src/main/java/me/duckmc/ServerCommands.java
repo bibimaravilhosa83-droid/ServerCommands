@@ -7,13 +7,12 @@ import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.command.SimpleCommand;
-
 import net.kyori.adventure.text.Component;
 
 @Plugin(
     id = "servercommands",
     name = "ServerCommands",
-    version = "1.0.0"
+    version = "1.1.0"
 )
 public class ServerCommands {
 
@@ -26,21 +25,17 @@ public class ServerCommands {
 
     @Subscribe
     public void onInit(ProxyInitializeEvent event) {
-
+        registerCommand("lobby", "lobby");
         registerCommand("thepit", "thepit");
         registerCommand("eventos", "eventos");
-
     }
 
     private void registerCommand(String command, String target) {
-
         server.getCommandManager().register(
             command,
             new SimpleCommand() {
-
                 @Override
                 public void execute(Invocation invocation) {
-
                     if (!(invocation.source() instanceof Player player)) {
                         return;
                     }
@@ -48,7 +43,9 @@ public class ServerCommands {
                     var serverInfo = server.getServer(target);
 
                     if (serverInfo.isEmpty()) {
-                        player.sendMessage(Component.text("Servidor indisponível!"));
+                        player.sendMessage(
+                            Component.text("Servidor indisponível!")
+                        );
                         return;
                     }
 
