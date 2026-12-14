@@ -7,20 +7,24 @@ import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.command.SimpleCommand;
+import com.velocitypowered.api.command.CommandMeta;
 import net.kyori.adventure.text.Component;
+import org.slf4j.Logger;
 
 @Plugin(
     id = "servercommands",
     name = "ServerCommands",
-    version = "1.1.0"
+    version = "1.2.0"
 )
 public class ServerCommands {
 
     private final ProxyServer server;
+    private final Logger logger;
 
     @Inject
-    public ServerCommands(ProxyServer server) {
+    public ServerCommands(ProxyServer server, Logger logger) {
         this.server = server;
+        this.logger = logger;
     }
 
     @Subscribe
@@ -28,30 +32,31 @@ public class ServerCommands {
         registerCommand("lobby", "lobby");
         registerCommand("thepit", "thepit");
         registerCommand("eventos", "eventos");
+
+        logger.info("ServerCommands: comandos registrados!");
     }
 
     private void registerCommand(String command, String target) {
-        server.getCommandManager().register(
-            command,
-            new SimpleCommand() {
-                @Override
-                public void execute(Invocation invocation) {
-                    if (!(invocation.source() instanceof Player player)) {
-                        return;
-                    }
+        CommandMeta meta = server.getCommandManager()
+            .metaBuilder(command)
+            .plugin(this)
+            .build();
 
-                    var serverInfo = server.getServer(target);
-
-                    if (serverInfo.isEmpty()) {
-                        player.sendMessage(
-                            Component.text("Servidor indisponível!")
-                        );
-                        return;
-                    }
-
-                    player.createConnectionRequest(serverInfo.get()).connect();
-                }
+        server.getCommandManager().register(meta, (SimpleCommand) invocation -> {
+            if (!(invocation.source() instanceof Player player)) {
+                return;
             }
-        );
+
+            var serverInfo = server.getServer(target);
+
+            if (serverInfo.isEmpty()) {
+                player.sendMessage(Component.text("Servidor indisponível!"));
+                return;
+            }
+
+            player.createConnectionRequest(serverInfo.get()).connect();
+        });
+
+        logger.info("Comando /" + command + " registrado!");
     }
 }
